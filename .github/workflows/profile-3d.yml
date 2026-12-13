@@ -9,6 +9,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     name: generate-github-profile-3d-contrib
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
       - uses: yoshi389111/github-profile-3d-contrib@fd54cf20784ed9a86dc7be48bb5eb1f74e92b4f8 # 0.7.1
@@ -20,5 +22,12 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add -A .
+          # The 3D images are sometimes identical to the last run (no new
+          # contributions since then). `git commit` then exits 1 and fails the job,
+          # so skip the commit when nothing changed.
+          if git diff --cached --quiet; then
+            echo "No changes to commit; skipping."
+            exit 0
+          fi
           git commit -m "generated"
           git push
